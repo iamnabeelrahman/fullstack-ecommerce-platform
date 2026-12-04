@@ -1,0 +1,10 @@
+"use client";
+import { FormEvent, useState } from "react";
+export default function ContactForm() {
+  const [message, setMessage] = useState(""); const [busy, setBusy] = useState(false);
+  async function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); setBusy(true); setMessage(""); const form = new FormData(event.currentTarget);
+    try { const response = await fetch("/api/crm/enquiries", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.fromEntries(form.entries())) }); const data = await response.json(); if (!response.ok) throw new Error(data.error || "We could not send your enquiry."); setMessage(`Thank you. Your enquiry reference is ${data.reference}. Our team will be in touch.`); event.currentTarget.reset(); }
+    catch (error) { setMessage(error instanceof Error ? error.message : "We could not send your enquiry."); } finally { setBusy(false); }
+  }
+  return <form className="panel panel-body" onSubmit={submit}><div className="field-group"><label className="field-label">Your name</label><input className="field-input" name="name" required minLength={2} /></div><div className="two-col"><div className="field-group"><label className="field-label">Email</label><input className="field-input" name="email" type="email" required /></div><div className="field-group"><label className="field-label">Phone</label><input className="field-input" name="phone" /></div></div><div className="field-group"><label className="field-label">Subject</label><input className="field-input" name="subject" required minLength={5} placeholder="What would you like to know?" /></div><div className="field-group"><label className="field-label">Message</label><textarea className="field-textarea" name="message" required minLength={12} placeholder="Tell us about the piece or question on your mind." /></div><button className="btn" disabled={busy} type="submit">{busy ? "Sending…" : "Send enquiry"}</button>{message && <p className={message.startsWith("Thank you") ? "form-success" : "form-error"}>{message}</p>}</form>;
+}
