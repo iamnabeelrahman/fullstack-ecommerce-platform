@@ -15,7 +15,7 @@ const addressSchema = z.object({
   country: z.string().trim().min(2).max(80).default("India"),
 });
 const checkoutSchema = z.object({
-  items: z.array(z.object({ productId: z.string().min(1), quantity: z.coerce.number().int().min(1).max(10) })).min(1).max(10),
+  items: z.array(z.object({ productId: z.string().min(1), quantity: z.coerce.number().int().min(1).max(10) })).min(1).max(50),
   shippingAddress: addressSchema,
   billingAddress: addressSchema.optional(),
   couponCode: z.string().trim().max(40).optional(),
@@ -110,7 +110,7 @@ export async function POST(request: Request) {
       }
       return created;
     }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
-    return NextResponse.json({ ok: true, orderNumber: order.orderNumber, orderId: order.id }, { status: 201 });
+    return NextResponse.json({ ok: true, orderNumber: order.orderNumber, orderId: order.id, subtotal: order.subtotal.toNumber(), discount: order.discount.toNumber(), tax: order.tax.toNumber(), shipping: order.shipping.toNumber(), total: order.total.toNumber() }, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Order could not be completed.";
     return NextResponse.json({ error: message }, { status: 400 });

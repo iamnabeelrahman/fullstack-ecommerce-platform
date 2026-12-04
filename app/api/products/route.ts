@@ -14,11 +14,14 @@ const slugify = (value: string) => value.toLowerCase().normalize("NFKD").replace
 
 export async function GET(request: Request) {
   const user = await getCurrentUser();
-  const search = new URL(request.url).searchParams.get("q")?.trim() ?? "";
+  const searchParams = new URL(request.url).searchParams;
+  const search = searchParams.get("q")?.trim() ?? "";
+  const requestedIds = searchParams.get("ids")?.split(",").filter(Boolean).slice(0, 50);
   const canViewUnpublished = !!user && user.role.code !== "CUSTOMER" && hasPermission(user, "products:read");
   const products = await prisma.product.findMany({
     where: {
       ...(!canViewUnpublished ? { status: "ACTIVE" } : {}),
+      ...(requestedIds?.length ? { id: { in: requestedIds } } : {}),
       ...(search ? { OR: [{ name: { contains: search, mode: "insensitive" } }, { sku: { contains: search, mode: "insensitive" } }] } : {}),
     },
     include: { category: true, inventory: true, collections: true },
