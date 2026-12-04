@@ -19,28 +19,78 @@ const addressSchema = z.object({
 
 export async function GET() {
   const user = await getCurrentUser();
-  if (!user) return NextResponse.json({ error: "Sign in to view saved addresses." }, { status: 401 });
-  if (user.role.code !== "CUSTOMER") return NextResponse.json({ error: "Customer account required." }, { status: 403 });
-  const addresses = await prisma.address.findMany({ where: { userId: user.id }, orderBy: [{ isDefault: "desc" }, { updatedAt: "desc" }] });
+  if (!user)
+    return NextResponse.json(
+      { error: "Sign in to view saved addresses." },
+      { status: 401 },
+    );
+  if (user.role.code !== "CUSTOMER")
+    return NextResponse.json(
+      { error: "Customer account required." },
+      { status: 403 },
+    );
+  const addresses = await prisma.address.findMany({
+    where: { userId: user.id },
+    orderBy: [{ isDefault: "desc" }, { updatedAt: "desc" }],
+  });
   return NextResponse.json({ addresses });
 }
 
 export async function POST(request: Request) {
   const user = await getCurrentUser();
-  if (!user) return NextResponse.json({ error: "Sign in to save an address." }, { status: 401 });
-  if (user.role.code !== "CUSTOMER") return NextResponse.json({ error: "Customer account required." }, { status: 403 });
-  const parsed = addressSchema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "Check each required address field and try again." }, { status: 400 });
+  if (!user)
+    return NextResponse.json(
+      { error: "Sign in to save an address." },
+      { status: 401 },
+    );
+  if (user.role.code !== "CUSTOMER")
+    return NextResponse.json(
+      { error: "Customer account required." },
+      { status: 403 },
+    );
+  const parsed = addressSchema.safeParse(
+    await request.json().catch(() => null),
+  );
+  if (!parsed.success)
+    return NextResponse.json(
+      { error: "Check each required address field and try again." },
+      { status: 400 },
+    );
   try {
     const address = await prisma.$transaction(async (tx) => {
-      const existingCount = await tx.address.count({ where: { userId: user.id } });
+      const existingCount = await tx.address.count({
+        where: { userId: user.id },
+      });
       const isDefault = parsed.data.isDefault || existingCount === 0;
-      if (isDefault) await tx.address.updateMany({ where: { userId: user.id }, data: { isDefault: false } });
-      return tx.address.create({ data: { ...parsed.data, line2: parsed.data.line2 || null, userId: user.id, isDefault } });
+      if (isDefault)
+        await tx.address.updateMany({
+          where: { userId: user.id },
+          data: { isDefault: false },
+        });
+      return tx.address.create({
+        data: {
+          ...parsed.data,
+          line2: parsed.data.line2 || null,
+          userId: user.id,
+          isDefault,
+        },
+      });
     });
     return NextResponse.json({ address }, { status: 201 });
   } catch (error) {
-    if (error && typeof error === "object" && "code" in error && error.code === "P2002") return NextResponse.json({ error: "An address with that label already exists. Choose another label." }, { status: 409 });
+    if (
+      error &&
+      typeof error === "object" &&
+      "code" in error &&
+      error.code === "P2002"
+    )
+      return NextResponse.json(
+        {
+          error:
+            "An address with that label already exists. Choose another label.",
+        },
+        { status: 409 },
+      );
     throw error;
   }
 }

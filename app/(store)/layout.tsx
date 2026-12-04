@@ -1,4 +1,16 @@
 import StoreHeader from "@/components/StoreHeader";
-export default function StoreLayout({ children }: { children: React.ReactNode }) {
-  return <><StoreHeader />{children}<footer className="store-footer">Aurelia Antiques · Carefully sourced objects, thoughtfully described. · New Delhi, India</footer></>;
+import StoreFooter from "@/components/StoreFooter";
+
+export default function StoreLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="storefront-shell">
+      <StoreHeader />
+      {children}
+      <StoreFooter />
+    </div>
+  );
 }

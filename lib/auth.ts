@@ -18,7 +18,9 @@ export type SessionUser = {
 function authKey() {
   const secret = process.env.AUTH_SECRET;
   if (!secret || secret.length < 32) {
-    throw new Error("AUTH_SECRET must be set to a random value at least 32 characters long.");
+    throw new Error(
+      "AUTH_SECRET must be set to a random value at least 32 characters long.",
+    );
   }
   return new TextEncoder().encode(secret);
 }
@@ -46,11 +48,15 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return null;
   try {
-    const { payload } = await jwtVerify(token, authKey(), { algorithms: ["HS256"] });
+    const { payload } = await jwtVerify(token, authKey(), {
+      algorithms: ["HS256"],
+    });
     if (!payload.sub) return null;
     const user = await prisma.user.findUnique({
       where: { id: payload.sub },
-      include: { role: { include: { permissions: { include: { permission: true } } } } },
+      include: {
+        role: { include: { permissions: { include: { permission: true } } } },
+      },
     });
     if (!user || user.status !== UserStatus.ACTIVE) return null;
     return {

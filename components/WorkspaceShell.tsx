@@ -6,7 +6,7 @@ import LogoutButton from "@/components/LogoutButton";
 
 const staffLinks = [
   { href: "/dashboard", label: "Overview", icon: Gauge, permission: "dashboard:read" },
-  { href: "/products", label: "Products", icon: PackageSearch, permission: "products:read" },
+  { href: "/admin/products", label: "Products", icon: PackageSearch, permission: "products:read" },
   { href: "/orders", label: "Orders", icon: ShoppingBag, permission: "orders:read" },
   { href: "/customers", label: "Customers", icon: UsersRound, permission: "customers:read" },
   { href: "/inventory", label: "Inventory", icon: Boxes, permission: "inventory:read" },
@@ -26,7 +26,7 @@ export default function WorkspaceShell({ user, children }: { user: SessionUser; 
   return (
     <div className="workspace">
       <aside className="sidebar">
-        <Link className="brand-lockup" href={isCustomer ? "/shop" : "/dashboard"}>
+        <Link className="brand-lockup" href={isCustomer ? "/products" : "/dashboard"}>
           <span className="brand-mark"><Gem size={22} strokeWidth={1.5} /></span>
           <span><strong>AURELIA</strong><small>ANTIQUES · EST. 1987</small></span>
         </Link>
@@ -37,7 +37,7 @@ export default function WorkspaceShell({ user, children }: { user: SessionUser; 
           ))}
         </nav>
         <div className="sidebar-bottom">
-          <Link className="side-link" href="/shop"><ShoppingBag size={17} strokeWidth={1.7} /><span>Visit the shop</span><ChevronRight className="nav-arrow" size={14} /></Link>
+          <Link className="side-link" href="/products"><ShoppingBag size={17} strokeWidth={1.7} /><span>Visit the shop</span><ChevronRight className="nav-arrow" size={14} /></Link>
           <Link className="side-link" href="/help"><CircleHelp size={17} strokeWidth={1.7} /><span>Help & support</span><ChevronRight className="nav-arrow" size={14} /></Link>
           <div className="user-card">
             <div className="avatar">{initials(user.name)}</div>

@@ -119,4 +119,3 @@ Prisma Studio opens a browser interface (normally `http://localhost:5555`) for i
 ## Production checklist
 
 Before production, replace the demo auth secret, remove or rotate all demo users, review tax/shipping settings, configure a real email and payment provider if needed, replace demo contact details, review privacy/retention requirements, and deploy only after reviewing database migrations. The starter currently records checkout payment as pending and does not charge a card.
-#
